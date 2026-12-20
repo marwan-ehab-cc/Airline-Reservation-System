@@ -1,0 +1,130 @@
+/* The shared window */
+.root {
+    -fx-font-family: "Noto Sans";
+    -fx-font-size: 14px;
+    -fx-background-color: #f4f7fb;
+    -fx-accent: #165ddb;
+    -fx-focus-color: #4577dc;
+    -fx-faint-focus-color: transparent;
+}
+.label { -fx-text-fill: #112e53; }
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; -fx-padding: 0; }
+.header {
+    -fx-background-color: white;
+    -fx-padding: 13 24;
+    -fx-border-color: #e1e8f2;
+    -fx-border-width: 0 0 1 0;
+}
+.page { -fx-padding: 20 20 18 20; }
+.brand { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1456c9; }
+.plane { -fx-fill: #185ed9; }
+.guest { -fx-fill: transparent; -fx-stroke: #526984; -fx-stroke-width: 1.7; }
+.page-title { -fx-font-size: 30px; -fx-font-weight: bold; }
+.section-title { -fx-font-size: 24px; -fx-font-weight: bold; }
+.card-title { -fx-font-size: 19px; -fx-font-weight: bold; }
+.value { -fx-font-size: 16px; -fx-font-weight: bold; }
+.muted { -fx-text-fill: #536881; -fx-font-size: 13px; }
+.tag { -fx-text-fill: #1d65bc; -fx-font-size: 13px; }
+.price { -fx-font-size: 21px; -fx-font-weight: bold; -fx-text-fill: #155bc9; }
+.error { -fx-text-fill: #b52639; }
+.success { -fx-text-fill: #147348; -fx-font-weight: bold; }
+.separator .line { -fx-border-color: #dce5f0; -fx-border-width: 1 0 0 0; }
+
+/* Buttons and form fields */
+.button, .combo-box, .date-picker .arrow-button { -fx-cursor: hand; }
+.primary, .secondary, .swap {
+    -fx-background-radius: 9;
+    -fx-background-color: #155edb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 0 20;
+    -fx-pref-height: 45;
+}
+.primary:hover { -fx-background-color: #0a49b7; }
+.secondary, .swap {
+    -fx-text-fill: #185ac5;
+    -fx-background-color: #e4eefc;
+}
+.swap { -fx-font-size: 20px; -fx-pref-width: 42; -fx-padding: 0; }
+.secondary:hover, .swap:hover { -fx-background-color: #d4e5ff; }
+.primary:focused, .secondary:focused, .swap:focused, .seat:focused {
+    -fx-effect: innershadow(gaussian, #81acf4, 5, 0.45, 0, 0);
+}
+.field-label { -fx-font-weight: bold; -fx-font-size: 13px; }
+.combo-box, .date-picker, .text-field {
+    -fx-pref-height: 45;
+    -fx-background-color: white;
+    -fx-border-color: #ccd9e9;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #112e53;
+    -fx-prompt-text-fill: #75859b;
+}
+.combo-box:hover, .date-picker:hover, .text-field:focused { -fx-border-color: #5588dc; }
+.combo-box > .list-cell { -fx-padding: 5 12; -fx-text-fill: #112e53; }
+.combo-box-popup .list-cell { -fx-padding: 7 12; }
+.date-picker > .text-field { -fx-border-width: 0; -fx-pref-height: 43; }
+.date-picker > .arrow-button { -fx-background-color: transparent; }
+.date-picker > .arrow-button .arrow, .combo-box .arrow { -fx-background-color: #406490; }
+.date-picker-popup .button { -fx-pref-height: 25; }
+
+/* Home */
+.hero-title { -fx-font-size: 42px; -fx-font-weight: bold; -fx-text-fill: #0b2d57; }
+.subtitle { -fx-font-size: 16px; -fx-text-fill: #194368; }
+.search-box {
+    -fx-background-color: white;
+    -fx-background-radius: 15;
+    -fx-padding: 21 18 23 18;
+    -fx-effect: dropshadow(gaussian, rgba(16,44,85,0.13), 22, 0.04, 0, 6);
+}
+.offer {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-background-radius: 13;
+    -fx-effect: dropshadow(gaussian, rgba(14,49,89,0.10), 12, 0, 0, 3);
+}
+/* Keep the same shadow and size so the page stays still. */
+.offer:hover { -fx-background-color: #eaf3ff; }
+.offer:focused { -fx-background-color: #d7e9ff; }
+.offer-badge {
+    -fx-text-fill: #133a69;
+    -fx-background-color: white;
+    -fx-background-radius: 7;
+    -fx-font-weight: bold;
+    -fx-padding: 5 10;
+    -fx-font-size: 13px;
+}
+
+/* Flights, payment and ticket */
+.flight-row, .summary, .ticket, .cabin {
+    -fx-background-color: white;
+    -fx-border-color: #dde6f1;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-padding: 26;
+}
+.flight-row { -fx-padding: 20 26; }
+.flight-row:hover { -fx-border-color: #a9c6ee; }
+.demo-card { -fx-padding: 18; -fx-background-color: #edf4ff; -fx-background-radius: 10; }
+.ticket { -fx-padding: 26 34; -fx-border-width: 1; }
+
+/* Seat colors appear on both the chairs and their matching legend. */
+.cabin { -fx-padding: 18 34; -fx-background-radius: 90 90 22 22; -fx-border-radius: 90 90 22 22; }
+.seat { -fx-background-color: transparent; -fx-padding: 3 5; -fx-background-radius: 6; }
+.seat:hover { -fx-background-color: #e3edff; }
+.seat:disabled { -fx-opacity: 1; }
+.key { -fx-background-radius: 3; }
+.seat, .key { -seat-color: #a3afbf; }
+.taken { -seat-color: #dc464d; }
+.choosing { -seat-color: #f3bd16; }
+.confirmed { -seat-color: #20a66d; }
+.key { -fx-background-color: -seat-color; }
+.chair { -fx-fill: -seat-color; }
+.scroll-pane > .scroll-bar { -fx-background-color: transparent; -fx-padding: 2; }
+.scroll-pane > .scroll-bar .thumb { -fx-background-color: #bdcddd; -fx-background-radius: 6; }
+.scroll-pane > .scroll-bar .track { -fx-background-color: transparent; }
+.scroll-pane > .scroll-bar .increment-button, .scroll-pane > .scroll-bar .decrement-button {
+    -fx-opacity: 0;
+    -fx-padding: 1;
+}

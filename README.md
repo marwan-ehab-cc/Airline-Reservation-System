@@ -1,0 +1,94 @@
+# Skyway airline reservation
+
+A JavaFX desktop project for booking a one-way flight as a guest. All flights, prices, payments and tickets are simulated. The app uses Java and JavaFX, with a local CSV for cities and JavaFX CSS for colors and spacing.
+
+## Start here
+
+Use JDK 21. Extract the whole ZIP before running anything. The first run needs internet access so Maven can download JavaFX and the build tools. You can leave your JavaFX module path and VM options blank.
+
+- **Windows** — Double-click `Run-Windows.bat` next to this guide.
+- **NetBeans** — Choose **File → Open Project**, select the inner `tar` folder that contains `pom.xml`, then press **F6** to run the project. The included `nbactions.xml` runs the JavaFX Maven goal.
+- **VS Code or a terminal** — Open the `tar` folder. In Windows PowerShell, run `.\mvnw.cmd javafx:run`. On Linux or macOS, run `sh mvnw javafx:run`. If Maven is already installed, `mvn javafx:run` works too.
+
+If you see a missing JavaFX class such as `Stage`, use **Run Project** or the Maven command above. Running a single Java file can skip the JavaFX libraries. If Java cannot be found, check `java -version` and `javac -version` and select the JDK in your IDE.
+
+## Try one booking
+
+1. Choose two cities and a date, or click an offer. Each offer starts in Cairo and uses the displayed date.
+2. Scroll through the flights and select one. Times use your computer's local clock. A date in the past or a route to the same city shows a warning.
+3. Choose a gray seat. Red seats are taken. Your choice turns yellow. Click **Confirm seat** to turn it green. You can still change it before paying.
+4. Click **Continue to payment**. Enter a passenger name and use the demo card. There is no registration or real payment.
+5. Click **Download PDF**, choose where to save the ticket, then click **Back to home**. Save before you leave the ticket screen.
+6. Search for the same route and date while the app is open. The paid seat on that flight is now red. Closing the app clears the schedule and bookings. PDF files you saved stay on your computer.
+
+## Read the code in this order
+
+Start with `Main.showHome()`. On the home page, the search button calls `searchFlights()`, which asks `AirlineService.search()` for matching flights. Follow the button actions to the next page. You can skip the PDF formatting at the end of the service while learning the booking logic.
+
+The Java folders below are relative to `tar/src/main/java/com/airlineresrvation`. The resources folder is under `tar/src/main`.
+
+| File or folder | What it does |
+| --- | --- |
+| `Main.java` | Starts one window and changes the page inside it. |
+| `models/City.java` | Stores a city name, airport code and two coordinates. |
+| `models/Seat.java` | Stores the seat number and whether it is taken. |
+| `models/Flight.java` | Holds the route, departure, duration, price and seats. |
+| `models/Ticket.java` | Connects one passenger to one flight and seat. |
+| `service/AirlineService.java` | Reads cities, calculates fares, generates flights and seats, handles demo payment and saves tickets. This is the only service file. |
+| `ui/HomePageFrontend.java` | Shows the search form, swap button and three offers. |
+| `ui/FlightsPage.java`, `SeatsPage.java`, `PaymentPage.java`, `TicketPage.java` | Each class builds one step of the booking. |
+| `ui/Ui.java` | Makes the small controls and labels used on several pages. |
+| `resources/cities.csv` | Holds 48 cities with horizontal and vertical map coordinates in kilometers. |
+| `resources/style.css` | Sets colors, spacing and text styles. |
+| `resources/images/` | Contains the four PNG files for the home page. |
+
+The folders `models`, `service` and `ui` sit next to `Main.java`. Maven builds the `target` folder automatically. The wrapper scripts install Maven and are separate from the application code.
+
+## Common changes
+
+- **Prices** — Edit `BASE_FARE` and `PRICE_PER_KM` at the top of `AirlineService.java`. The `discount()` method holds the three offer percentages.
+- **Seats** — Edit `ROWS` and `LAYOUT` in `Seat.java`. Each letter represents a seat and the space represents the aisle. The screen and service read the same layout.
+- **Offer colors** — Edit `.offer:hover` and `.offer:focused` in `style.css`. Keep the shadow and size fixed so the page stays still when moving between offers.
+
+## Change the home page images
+
+Open `tar/src/main/resources/images/`. Replace any PNG with a new image of the same name, then rebuild and run the project. Each picture loads directly from its own file. You can change one without editing any Java code.
+
+| File | Used for | Original dimensions |
+| --- | --- | --- |
+| `banner.png` | Airplane background | 1536 × 484 |
+| `istanbul.png` | Istanbul offer | 510 × 334 |
+| `paris.png` | Paris offer | 510 × 334 |
+| `dubai.png` | Dubai offer | 510 × 334 |
+
+## Coordinates in kilometers
+
+Use the matching `cities.csv` and `AirlineService.java` together. The CSV header is `name,code,x_km,y_km`. The coordinates are already in kilometers, so the application does no angle conversion.
+
+Cairo is at (0, 0). X increases to the right and Y increases upward on the map. Negative numbers are valid. For example, Istanbul is at (−191.617, 1219.696). The straight line from Cairo to Istanbul measures about 1,235 km on this map.
+
+The coordinates use an azimuthal equidistant map centered on Cairo with a sphere radius of 6,371 km. This preserves distances from Cairo to each listed city to the nearest kilometer. Other routes are flat-map estimates and may be substantially longer than the real surface distance, especially far from Cairo. The app uses these estimates for both prices and flight times.
+
+## How the price works
+
+1. `distanceKm` subtracts the X coordinates to get `dx` and the Y coordinates to get `dy`. It calculates `sqrt(dx * dx + dy * dy)` and rounds once to the nearest kilometer.
+2. Start with $45 and add $0.06 per kilometer. The departure time can add $0 to $45 in $5 steps.
+3. Apply any route discount, then round to a whole dollar. The price on each offer uses a zero surcharge. At least two time slots per full day use that rate.
+
+For a 1,000 km example with a $10 surcharge, the price is $45 + $60 + $10 = $115 before any discount. A 20% discount makes it $92. All amounts are in USD.
+
+The service generates ten departures on a full day. Today's search skips departures that have already passed. Each plane has 10 rows of 6 seats, with a random selection taken at the beginning. The service keeps the generated flights in memory by route and date.
+
+## How the PDF works
+
+The ticket page takes a double-resolution picture of the ticket alone. The last three methods in the service place it on a single PDF page. This keeps the JavaFX layout and the passenger's name as displayed, without a separate PDF library. The text in this image-based PDF is not selectable.
+
+## Optional test
+
+Run `BookingCheck.java` under **Test Packages** as a Java main class. It checks the distance formula, offer, seat count, payment, repeat search and duplicate booking prevention. It prints **Booking checks passed** on success.
+
+To check the home page, move the pointer across Istanbul, Paris and Dubai, then press Tab to focus each offer. Only the card color should change. Repeat with a shorter window that needs a scrollbar. Click each offer and use **Edit search** to return.
+
+## City data
+
+The city list includes popular international destinations from [Euromonitor's 2025 destination overview](https://www.euromonitor.com/newsroom/press-releases/euromonitor-international-unveils-worlds-top-100-city-destinations-for-2025), Egyptian cities and other major hubs. The CSV is alphabetical. The map positions were calculated from approximate city centers. See [GeoNames](https://www.geonames.org/) for geographic reference. The airport codes identify one example airport per city. Every route is available for this classroom simulation, even if a real nonstop flight does not exist.
