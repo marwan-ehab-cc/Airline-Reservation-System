@@ -18,12 +18,12 @@ If you see a missing JavaFX class such as `Stage`, use **Run Project** or the Ma
 2. Scroll through the flights and select one. Times use your computer's local clock. A date in the past or a route to the same city shows a warning.
 3. Choose a gray seat. Red seats are taken. Your choice turns yellow. Click **Confirm seat** to turn it green. You can still change it before paying.
 4. Click **Continue to payment**. Enter a passenger name and use the demo card. There is no registration or real payment.
-5. Click **Download PDF**, choose where to save the ticket, then click **Back to home**. Save before you leave the ticket screen.
+5. Click **Print / Save PDF**. On Windows select **Microsoft Print to PDF**, click **Print**, choose a filename and save. Check the file before clicking **Back to home**.
 6. Search for the same route and date while the app is open. The paid seat on that flight is now red. Closing the app clears the schedule and bookings. PDF files you saved stay on your computer.
 
 ## Read the code in this order
 
-Start with `Main.showHome()`. On the home page, the search button calls `searchFlights()`, which asks `AirlineService.search()` for matching flights. Follow the button actions to the next page. You can skip the PDF formatting at the end of the service while learning the booking logic.
+Start with `Main.showHome()`. On the home page, the search button calls `searchFlights()`, which asks `AirlineService.search()` for matching flights. Follow the button actions to the next page. On the last page, follow the Print button to the short `printTicket` method in `TicketPage.java`.
 
 The Java folders below are relative to `tar/src/main/java/com/airlineresrvation`. The resources folder is under `tar/src/main`.
 
@@ -34,7 +34,7 @@ The Java folders below are relative to `tar/src/main/java/com/airlineresrvation`
 | `models/Seat.java` | Stores the seat number and whether it is taken. |
 | `models/Flight.java` | Holds the route, departure, duration, price and seats. |
 | `models/Ticket.java` | Connects one passenger to one flight and seat. |
-| `service/AirlineService.java` | Reads cities, calculates fares, generates flights and seats, handles demo payment and saves tickets. This is the only service file. |
+| `service/AirlineService.java` | Reads cities, calculates fares, generates flights and seats, handles demo payment and creates tickets. This is the only service file. |
 | `ui/HomePageFrontend.java` | Shows the search form, swap button and three offers. |
 | `ui/FlightsPage.java`, `SeatsPage.java`, `PaymentPage.java`, `TicketPage.java` | Each class builds one step of the booking. |
 | `ui/Ui.java` | Makes the small controls and labels used on several pages. |
@@ -79,9 +79,14 @@ For a 1,000 km example with a $10 surcharge, the price is $45 + $60 + $10 = $115
 
 The service generates ten departures on a full day. Today's search skips departures that have already passed. Each plane has 10 rows of 6 seats, with a random selection taken at the beginning. The service keeps the generated flights in memory by route and date.
 
-## How the PDF works
+## Print or save the ticket
 
-The ticket page takes a double-resolution picture of the ticket alone. The last three methods in the service place it on a single PDF page. This keeps the JavaFX layout and the passenger's name as displayed, without a separate PDF library. The text in this image-based PDF is not selectable.
+The print button asks JavaFX for a PrinterJob. You pick a printer. Skyway fits a copy of just the ticket card inside the printable area, keeping its proportions. The selected printer handles the output.
+
+- **Save on Windows.** Choose **Microsoft Print to PDF**, then **Print**. Choose a folder and save with a name such as Skyway-Ticket.pdf. A normal paper printer will print on paper.
+- **Other systems.** Choose a PDF printer or the system's save-as-PDF option if available. The project includes no PDF library.
+- **No printer listed.** Enable a PDF printer or install a printer on the computer, then try again.
+- **Cancel or retry.** Your paid seat stays booked. You can print again without repeating payment while you are on the ticket page.
 
 ## Optional test
 

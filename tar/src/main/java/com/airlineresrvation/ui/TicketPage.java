@@ -4,16 +4,14 @@ import com.airlineresrvation.Main;
 import com.airlineresrvation.models.Flight;
 import com.airlineresrvation.models.Ticket;
 import javafx.geometry.Pos;
-import javafx.scene.SnapshotParameters;
-import javafx.scene.control.*;
-import javafx.scene.image.WritableImage;
+import javafx.print.PageLayout;
+import javafx.print.PrinterJob;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.transform.Scale;
-import javafx.stage.FileChooser;
-import java.io.File;
-import java.io.IOException;
-import java.util.Locale;
 
 public final class TicketPage extends VBox {
     private final Label message = Ui.label("", "muted");
@@ -23,17 +21,17 @@ public final class TicketPage extends VBox {
         setSpacing(20);
         VBox card = ticketCard(ticket);
 
-        Button download = Ui.button("Download PDF", "primary");
-        download.setOnAction(event -> downloadTicket(app, card, ticket));
+        Button print = Ui.button("Print / Save PDF", "primary");
+        print.setOnAction(event -> printTicket(card));
         Button home = Ui.button("Back to home", "secondary");
         home.setOnAction(event -> app.showHome());
-        HBox actions = new HBox(14, download, home);
+        HBox actions = new HBox(14, print, home);
         actions.setAlignment(Pos.CENTER);
 
         message.setMaxWidth(730);
         message.setWrapText(true);
         getChildren().addAll(Ui.label("Booking confirmed", "page-title"),
-                Ui.label("Your demo payment was successful. Save your ticket before leaving this page.", "muted"),
+                Ui.label("To save a PDF on Windows, choose Microsoft Print to PDF in the print dialog.", "muted"),
                 card, actions, message);
     }
 
@@ -64,30 +62,29 @@ public final class TicketPage extends VBox {
         return card;
     }
 
-    private void downloadTicket(Main app, VBox card, Ticket ticket) {
-        FileChooser dialog = new FileChooser();
-        dialog.setTitle("Save your ticket");
-        dialog.setInitialFileName("Skyway-" + ticket.getReference() + ".pdf");
-        dialog.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF document", "*.pdf"));
-        File file = dialog.showSaveDialog(getScene().getWindow());
-        if (file == null) return;
-        if (!file.getName().toLowerCase(Locale.ROOT).endsWith(".pdf")) {
-            file = new File(file.getAbsolutePath() + ".pdf");
-            if (file.exists()) {
-                message.setText("That PDF already exists. Choose a new filename or select the existing PDF.");
-                return;
-            }
+    private void printTicket(VBox card) {
+        PrinterJob job = PrinterJob.createPrinterJob();
+        if (job == null) {
+            message.setText("No printer found. On Windows, enable Microsoft Print to PDF and try again.");
+            return;
+        }
+        if (!job.showPrintDialog(getScene().getWindow())) {
+            message.setText("Printing canceled. You can try again.");
+            return;
         }
 
-        // Double the resolution for a clearer PDF, and capture only the ticket.
-        SnapshotParameters settings = new SnapshotParameters();
-        settings.setTransform(new Scale(2, 2));
-        WritableImage image = card.snapshot(settings, null);
-        try {
-            app.getService().savePdf(image, file);
-            message.setText("Ticket saved to " + file.getAbsolutePath());
-        } catch (IOException problem) {
-            message.setText("Could not save the PDF. Choose another folder and try again.");
+        // Fit a copy of the ticket on one page without changing the screen.
+        PageLayout page = job.getJobSettings().getPageLayout();
+        ImageView copy = new ImageView(card.snapshot(null, null));
+        copy.setPreserveRatio(true);
+        copy.setFitWidth(page.getPrintableWidth());
+        copy.setFitHeight(page.getPrintableHeight());
+
+        if (job.printPage(copy) && job.endJob()) {
+            message.setText("Ticket sent to the selected printer.");
+        } else {
+            job.cancelJob();
+            message.setText("Could not print. Check your printer and try again.");
         }
     }
 }

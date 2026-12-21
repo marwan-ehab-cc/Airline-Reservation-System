@@ -1,18 +1,22 @@
 package com.airlineresrvation;
 
+import java.io.IOException;
+
 import com.airlineresrvation.service.AirlineService;
 import com.airlineresrvation.ui.HomePageFrontend;
 import com.airlineresrvation.ui.Ui;
+
 import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.transform.Scale;
 import javafx.stage.Stage;
-import java.io.IOException;
 
 public class Main extends Application {
     private static final int PAGE_WIDTH = 960;
@@ -82,3 +86,4 @@ public class Main extends Application {
         launch(args);
     }
 }
+//mvnw.cmd clean javafx:run
