@@ -15,11 +15,24 @@ If you see a missing JavaFX class such as `Stage`, use **Run Project** or the Ma
 ## Try one booking
 
 1. Choose two cities and a date, or click an offer. Each offer starts in Cairo and uses the displayed date.
-2. Scroll through the flights and select one. Times use your computer's local clock. A date in the past or a route to the same city shows a warning.
+2. Flights appear cheapest first. Scroll through the list and select one. Times use your computer's local clock. A date in the past or a route to the same city shows a warning.
 3. Choose a gray seat. Red seats are taken. Your choice turns yellow. Click **Confirm seat** to turn it green. You can still change it before paying.
 4. Click **Continue to payment**. Enter a passenger name and use the demo card. There is no registration or real payment.
 5. Click **Print / Save PDF**. On Windows select **Microsoft Print to PDF**, click **Print**, choose a filename and save. Check the file before clicking **Back to home**.
 6. Search for the same route and date while the app is open. The paid seat on that flight is now red. Closing the app clears the schedule and bookings. PDF files you saved stay on your computer.
+
+## Chapter 13 requirements
+
+| Requirement | Where to look | How it works |
+| --- | --- | --- |
+| Inheritance | `models/DiscountedFlight.java` | A discounted flight extends the concrete class `Flight`. The call to `super(...)` sets up its route, seats, times and regular price. |
+| Polymorphism | `models/Flight.java` and `ui/FlightsPage.java` | Every row uses `flight.getPrice()` and `flight.getFareLabel()`. A regular flight shows its full price and “Standard”. A discounted flight overrides both methods to show the offer price and savings. |
+| Interface | `models/Bookable.java` | Both `Seat` and `Flight` implement `isAvailable()`. A seat must be free. A flight must leave in the future and have a free seat. |
+| Generic sorting | `service/AirlineService.java` | At the end of `search()`, Java's generic `Collections.sort(available)` orders the flights. `Flight` implements `Comparable<Flight>`. Its `compareTo()` compares the price passengers pay, then the departure time for equal prices. |
+
+**Try it.** Search Cairo to Istanbul for tomorrow. Look for “Save $…” next to the flight number. The cheapest fare is $101. Swap the cities and search again to see “Standard”. In both lists, an earlier flight comes first when two tickets have the same price.
+
+**Example from the test.** A $120 flight on sale for $102 appears before a standard $110 flight. Both objects are stored as `Flight`. Java calls the correct version of `getPrice()` for each object.
 
 ## Read the code in this order
 
@@ -32,7 +45,9 @@ The Java folders below are relative to `tar/src/main/java/com/airlineresrvation`
 | `Main.java` | Starts one window and changes the page inside it. |
 | `models/City.java` | Stores a city name, airport code and two coordinates. |
 | `models/Seat.java` | Stores the seat number and whether it is taken. |
-| `models/Flight.java` | Holds the route, departure, duration, price and seats. |
+| `models/Flight.java` | Holds the route, departure, duration, price and seats. Compares flights for sorting. |
+| `models/DiscountedFlight.java` | Inherits the common flight details and shows the offer price and savings. |
+| `models/Bookable.java` | Declares the availability check shared by flights and seats. |
 | `models/Ticket.java` | Connects one passenger to one flight and seat. |
 | `service/AirlineService.java` | Reads cities, calculates fares, generates flights and seats, handles demo payment and creates tickets. This is the only service file. |
 | `ui/HomePageFrontend.java` | Shows the search form, swap button and three offers. |
@@ -90,7 +105,7 @@ The print button asks JavaFX for a PrinterJob. You pick a printer. Skyway fits a
 
 ## Optional test
 
-Run `BookingCheck.java` under **Test Packages** as a Java main class. It checks the distance formula, offer, seat count, payment, repeat search and duplicate booking prevention. It prints **Booking checks passed** on success.
+Run `BookingCheck.java` under **Test Packages** as a Java main class. It checks both flight types, sorting, the distance formula, offer, seat count, payment, repeat search and duplicate booking prevention. It prints **Booking checks passed** on success.
 
 To check the home page, move the pointer across Istanbul, Paris and Dubai, then press Tab to focus each offer. Only the card color should change. Repeat with a shorter window that needs a scrollbar. Click each offer and use **Edit search** to return.
 

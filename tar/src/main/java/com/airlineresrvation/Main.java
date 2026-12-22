@@ -86,4 +86,5 @@ public class Main extends Application {
         launch(args);
     }
 }
-//mvnw.cmd clean javafx:run
+//cd tar
+//.\mvnw.cmd clean javafx:run

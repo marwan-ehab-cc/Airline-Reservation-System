@@ -1,6 +1,7 @@
 package com.airlineresrvation.service;
 
 import com.airlineresrvation.models.City;
+import com.airlineresrvation.models.DiscountedFlight;
 import com.airlineresrvation.models.Flight;
 import com.airlineresrvation.models.Seat;
 import com.airlineresrvation.models.Ticket;
@@ -13,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
@@ -88,10 +90,17 @@ public class AirlineService {
     }
 
     // All amounts are in US dollars. Some departure times cost a little more.
+    private double regularPrice(City from, City to, int extra) {
+        return BASE_FARE + distanceKm(from, to) * PRICE_PER_KM + extra;
+    }
+
+    private int finalPrice(double regular, int percent) {
+        double saving = regular * percent / 100;
+        return (int) Math.round(regular - saving);
+    }
+
     public int price(City from, City to, int extra) {
-        double normalPrice = BASE_FARE + distanceKm(from, to) * PRICE_PER_KM + extra;
-        double saving = normalPrice * discount(from, to) / 100;
-        return (int) Math.round(normalPrice - saving);
+        return finalPrice(regularPrice(from, to, extra), discount(from, to));
     }
 
     public List<Flight> search(City from, City to, LocalDate date) {
@@ -111,13 +120,14 @@ public class AirlineService {
             schedule.put(key, createFlights(from, to, date));
         }
 
-        LocalDateTime now = LocalDateTime.now();
         List<Flight> available = new ArrayList<>();
         for (Flight flight : schedule.get(key)) {
-            if (flight.getDeparture().isAfter(now) && flight.countFreeSeats() > 0) {
+            if (flight.isAvailable()) {
                 available.add(flight);
             }
         }
+        // Java's generic sort uses Flight.compareTo() for each comparison.
+        Collections.sort(available);
         return available;
     }
 
@@ -127,6 +137,7 @@ public class AirlineService {
         int flyingMinutes = distanceKm(from, to) * 60 / SPEED_KMH;
         int minutes = Math.round((flyingMinutes + 35) / 5.0f) * 5;
 
+        int percent = discount(from, to);
         // One flight per time slot, with a random minute and a random fare.
         for (int hour = 5; hour <= 23; hour += 2) {
             LocalDateTime departure = date.atTime(hour, random.nextInt(12) * 5);
@@ -135,8 +146,17 @@ public class AirlineService {
                 extra = 0; // The lowest advertised fare is available every day.
             }
             String number = "SW" + nextFlight++;
-            int cost = price(from, to, extra);
-            flights.add(new Flight(number, from, to, departure, minutes, cost, createSeats()));
+            double regular = regularPrice(from, to, extra);
+            int fullPrice = (int) Math.round(regular);
+            List<Seat> seats = createSeats();
+
+            if (percent > 0) {
+                int offerPrice = finalPrice(regular, percent);
+                flights.add(new DiscountedFlight(number, from, to, departure,
+                        minutes, fullPrice, seats, offerPrice));
+            } else {
+                flights.add(new Flight(number, from, to, departure, minutes, fullPrice, seats));
+            }
         }
         return flights;
     }
@@ -159,7 +179,7 @@ public class AirlineService {
         if (name == null || name.isBlank() || name.strip().length() > 40) {
             throw new IllegalArgumentException("Enter a passenger name of 1 to 40 characters.");
         }
-        if (!flight.getSeats().contains(seat) || seat.isTaken()) {
+        if (!flight.getSeats().contains(seat) || !seat.isAvailable()) {
             throw new IllegalArgumentException("Please choose an available seat on this flight.");
         }
         if (!flight.getDeparture().isAfter(LocalDateTime.now())) {

@@ -25,7 +25,7 @@ public final class FlightsPage extends VBox {
         int discount = app.getService().discount(first.getFrom(), first.getTo());
         String count = flights.size() + " flights";
         if (flights.size() == 1) count = "1 flight";
-        String details = date + "    ·    " + count + "    ·    Times in your local time zone";
+        String details = date + "    ·    " + count + "    ·    Lowest price first    ·    Local times";
         HBox info = new HBox(Ui.label(details, "muted"), Ui.space());
         info.setAlignment(Pos.CENTER_LEFT);
         if (discount > 0) {
@@ -42,7 +42,7 @@ public final class FlightsPage extends VBox {
         SVGPath plane = Ui.plane();
         plane.setScaleX(0.75);
         plane.setScaleY(0.75);
-        VBox number = Ui.detail("Skyway", flight.getNumber());
+        VBox number = Ui.detail(flight.getFareLabel(), flight.getNumber());
 
         String end = flight.getTo().getCode();
         long days = flight.getDaysAfterDeparture();

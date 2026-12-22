@@ -1,25 +1,18 @@
 package com.airlineresrvation.ui;
 
-import java.time.LocalDate;
-import java.util.List;
-
 import com.airlineresrvation.Main;
 import com.airlineresrvation.models.City;
 import com.airlineresrvation.models.Flight;
 import com.airlineresrvation.service.AirlineService;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.shape.Rectangle;
 import javafx.util.converter.LocalDateStringConverter;
+import java.time.LocalDate;
+import java.util.List;
 
 public final class HomePageFrontend extends VBox {
     private final Main app;
@@ -83,7 +76,7 @@ public final class HomePageFrontend extends VBox {
         date.setConverter(new LocalDateStringConverter(Ui.DATE, null));
 
         Button swap = Ui.button("⇄", "swap");
-        
+        swap.setAccessibleText("Swap cities");
         swap.setOnAction(event -> swapCities());
 
         Button search = Ui.button("Search flights", "primary");
