@@ -12,6 +12,35 @@ Use JDK 21. Extract the whole ZIP before running anything. The first run needs i
 
 If you see a missing JavaFX class such as `Stage`, use **Run Project** or the Maven command above. Running a single Java file can skip the JavaFX libraries. If Java cannot be found, check `java -version` and `javac -version` and select the JDK in your IDE.
 
+## Run the JUnit 5 tests
+
+Open the inner `tar` directory with `pom.xml`. Use JDK 21. Maven downloads the dependencies on the first run.
+
+- **Windows** — Open CMD or PowerShell in that folder and enter `.\mvnw.cmd test`.
+- **Linux or macOS** — Run `sh mvnw test`.
+- **NetBeans** — Open the `tar` project and choose **Run > Test Project**.
+- **Only the double booking case on Windows** — Run `.\mvnw.cmd test "-Dtest=AirlineServiceTest#rejectDoubleBooking"`.
+
+The test class is `tar/src/test/java/com/airlineresrvation/AirlineServiceTest.java`. The tests call the service directly. No JavaFX window opens and no card information is needed. The production classes are unchanged.
+
+| Case | Input | Expected result |
+| --- | --- | --- |
+| TC01 | Omar pays for 1A, then Sara tries to buy the same seat on SW102. | The second call throws IllegalArgumentException with the seat warning. The seat remains taken. |
+| TC02 | A name with spaces around Omar and an available seat. | The ticket contains Omar, the chosen flight and seat, and a fare of $101. The one test seat is taken. |
+| TC03 | Three spaces as the name. | The service reports an invalid name and leaves seat 1A free. |
+| TC04 | Five searches on fresh schedules from Cairo to Istanbul for tomorrow. | Each returns ten flights, cheapest first at $101. Earlier departures win price ties. |
+
+The first three cases use a small test flight with one seat. The fourth uses the actual schedule generator. The expected total is eight executions, because the fourth case runs five times.
+
+### Reading the test
+
+- `@BeforeEach` prepares fresh data for every run, including each repetition.
+- `@Test` marks a test method. `@DisplayName` describes the rule being checked.
+- `assertThrows` checks that the operation rejects invalid input. The arrow in `() -> service.pay(...)` lets JUnit run the call and catch the exception.
+- `assertEquals` compares the expected value with the actual one. `assertTrue` checks a condition.
+- `assertAll` reports all failed ticket checks together. `assertSame` verifies that the ticket points to the exact flight and seat objects.
+- `@RepeatedTest(5)` runs the sorting case five times because departure times and prices vary.
+
 ## Try one booking
 
 1. Choose two cities and a date, or click an offer. Each offer starts in Cairo and uses the displayed date.
@@ -103,7 +132,7 @@ The print button asks JavaFX for a PrinterJob. You pick a printer. Skyway fits a
 - **No printer listed.** Enable a PDF printer or install a printer on the computer, then try again.
 - **Cancel or retry.** Your paid seat stays booked. You can print again without repeating payment while you are on the ticket page.
 
-## Optional test
+## Optional manual check
 
 Run `BookingCheck.java` under **Test Packages** as a Java main class. It checks both flight types, sorting, the distance formula, offer, seat count, payment, repeat search and duplicate booking prevention. It prints **Booking checks passed** on success.
 
